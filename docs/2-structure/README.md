@@ -1,3 +1,8 @@
+# Lab 2 — Structure and data
+
+## Class diagram (domain model)
+
+```mermaid
 classDiagram
 direction LR
 
@@ -47,5 +52,3 @@ ComicIssue "1" --> "1..*" ComicCopy : has
 ComicCopy "1" --> "0..*" Rental : covers
 Clerk "1" --> "0..*" Rental : processes
 Rental ..> RentalStatus
-
-
