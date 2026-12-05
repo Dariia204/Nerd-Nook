@@ -1,30 +1,30 @@
-workspace "Name of Your System" "One sentence: what the system is for." {
+workspace "NerdNook" "Comic book rental management system for tracking copies, rentals, and reader limits." {
 
     model {
-        roleOne = person "Role One" "What this person wants from the system"
-        roleTwo = person "Role Two" "What this person wants from the system"
+        reader = person "Reader" "Browses available comic issues, requests rentals, and cancels reservations."
+        clerk = person "Clerk" "Confirms comic pickups and records returned copies."
 
-        yourSystem = softwareSystem "Name of Your System" "What the system does, in one sentence" {
-            webApp = container "Web App" "What the users see and do here" "HTML, JavaScript" "Browser"
-            api = container "API" "The business rules of the system" "Python"
-            database = container "Database" "What the system remembers" "SQLite" "Database"
+        nerdnook = softwareSystem "NerdNook" "Tracks comic copies, rental lifecycles, and active rental limits." {
+            webApp = container "Web App" "Displays comic catalog, rental actions, and rental status" "HTML, CSS, JavaScript" "Browser"
+            api = container "API" "Enforces business rules, rental limits, and state transitions" "REST API"
+            database = container "Database" "Stores readers, clerks, comic issues, copies, rentals, and outbox" "SQLite / PostgreSQL" "Database"
         }
 
-        externalSystem = softwareSystem "External System" "What it does for your system" "External"
+        notificationService = softwareSystem "Notification Service" "Sends reservation, pickup, return, and overdue notifications" "External"
 
-        roleOne -> webApp "Does something with"
-        roleTwo -> webApp "Does something else with"
-        webApp -> api "Calls" "JSON/HTTP"
+        reader -> webApp "Browses issues and manages rentals using"
+        clerk -> webApp "Confirms pickups and returns using"
+        webApp -> api "Calls" "JSON / HTTPS"
         api -> database "Reads and writes" "SQL"
-        api -> externalSystem "Sends something through" "HTTPS"
+        api -> notificationService "Sends notifications via" "HTTPS / Async"
     }
 
     views {
-        systemContext yourSystem "context" {
+        systemContext nerdnook "context" {
             include *
             autolayout tb
         }
-        container yourSystem "containers" {
+        container nerdnook "containers" {
             include *
             autolayout tb
         }
