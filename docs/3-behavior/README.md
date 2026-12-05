@@ -1,77 +1,82 @@
 # Lab 3 — Behavior
 
-## Sequence diagram: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
+## Sequence Diagram: Request Rental
 
 ```mermaid
 sequenceDiagram
-    actor User as Role One
-    participant Web as Web App
-    participant API
-    participant DB as Database
+actor Reader
+participant Web as Web App
+participant API
+participant DB as Database
+participant Notif as Notification Service
 
-    User->>Web: do something
-    Web->>API: POST /things
-    API->>DB: read what the rule needs
-    DB-->>API: rows
-    alt the rule says no
-        API-->>Web: 409 Conflict, with the reason
-        Web-->>User: shows the reason
-    else it is allowed
-        API->>DB: insert the thing
-        DB-->>API: saved
-        API-->>Web: 201 Created, with the thing
-        Web-->>User: shows the result
-    end
+Note over Reader, Web: the list of available comic issues is on the screen (steps 1-2)
+Reader->>Web: requestRental(comicIssue)
+Web->>API: POST /rentals
+API->>DB: read reader's active rentals and available copies for comic issue
+DB-->>API: rows
+
+alt reader already has 2 active rentals (4a)
+    API-->>Web: 409 Conflict, active rental limit reached
+    Web-->>Reader: shows active rental limit message
+else no copies available (4b)
+    API-->>Web: 409 Conflict, issue out of stock
+    Web-->>Reader: shows out of stock message
+else rental is allowed
+    API->>DB: insert rental (Reserved) and queue notification in outbox
+    DB-->>API: saved
+    API-->>Web: 201 Created, with rental details
+    Web-->>Reader: shows rental details and Reserved status
+    Note over API, Notif: asynchronously, without blocking response (6a)
+    API-)Notif: send "Rental reserved" notification
+end
 ```
 
-How it follows the use case:
+## How the Diagram Follows the Use Case (Request Rental)
 
-| Use case | In the diagram |
+| Use Case (Request Rental) | In the Sequence Diagram |
 |---|---|
-| steps _TODO_ | _TODO: which messages_ |
-| extension _TODO_ | _TODO: which branch of `alt`_ |
+| Steps 1–2: reader selects a comic issue and views details | Covered before the request (see top note); loaded via `GET /comic-issues`. |
+| Steps 3–4: reader submits request, system checks active rentals and copies | `requestRental`, `POST /rentals`, and reading rows from Database. |
+| Extension 4a: reader already has two active rentals | First `alt` branch: `409 Conflict`, active rental limit reached. |
+| Extension 4b: no available copies remain | Second `alt` branch: `409 Conflict`, issue out of stock. |
+| Steps 5 and 7: store Reserved rental and show details | Third `alt` branch: insert rental (Reserved) and `201 Created`. |
+| Step 6 and Extension 6a: send notification even if service is delayed | Asynchronous message `API-) Notif` after saving to `notification_outbox`. |
 
-## State machine: SecondClass
-
-<!-- Replace SecondClass with the name of YOUR entity with a life cycle. -->
+## State Machine: Rental
 
 ```mermaid
 stateDiagram-v2
-    direction LR
-    [*] --> StateOne : create
-    StateOne --> StateTwo : eventOne [guard] / effect
-    StateOne --> StateFour : eventTwo
-    StateTwo --> StateThree : eventThree
-    StateThree --> [*]
-    StateFour --> [*]
+direction LR
+
+[*] --> Reserved : reserve / notify reader
+Reserved --> Active : confirmPickup [copy is intact] / notify reader
+Reserved --> Cancelled : cancel / notify reader
+Reserved --> Cancelled : after(24 hours) / notify reader
+Active --> Returned : returnCopy / notify reader
+Active --> Overdue : after(rentalDays) / notify reader
+Overdue --> Returned : returnCopy / notify reader
+
+Returned --> [*]
+Cancelled --> [*]
 ```
 
-The states are the values of the enumeration in the [class diagram](../2-structure/README.md).
+## State-Event Table
 
-## State-event table
+| State \ Event | confirmPickup | cancel | returnCopy | after(24 hours) | after(rentalDays) |
+|---|---|---|---|---|---|
+| Reserved | → Active [copy is intact]; else reject | → Cancelled (F1) | reject | → Cancelled | n/a |
+| Active | reject | reject | → Returned | n/a | → Overdue |
+| Overdue | reject | reject | → Returned (F2) | n/a | n/a |
+| Returned | reject | reject | reject | n/a | n/a |
+| Cancelled | reject (F3) | ignore | reject | n/a | n/a |
 
-Every state meets every event. A cell says what happens: **→ State** (a transition), **reject** (the user gets an
-error, nothing changes), **ignore** (nothing changes, no error) or **n/a** (the event cannot occur in this state).
-No cell stays empty.
-
-| State \ Event | eventOne | eventTwo | eventThree |
-|---|---|---|---|
-| **StateOne** | → StateTwo, if the guard holds; else reject | → StateFour | _TODO_ |
-| **StateTwo** | _TODO_ | _TODO_ | → StateThree |
-| **StateThree** | _TODO_ | _TODO_ | _TODO_ |
-| **StateFour** | _TODO_ | _TODO_ | _TODO_ |
+**Note:** the `after(24 hours)` timer applies only while in Reserved; the `after(rentalDays)` timer applies only while in Active.
 
 ## Findings
 
 | # | Cell | What the table showed | Decision |
 |---|---|---|---|
-| **F1** | _TODO: State × event_ | _TODO: what you had not thought about_ | _TODO: what you decided, and what you changed in the diagram_ |
-
-## Tests that follow from the model (optional now — you automate at least one in Lab 5)
-
-| Test | Events | Expected | Covers |
-|---|---|---|---|
-| TC1 | _TODO_ | _TODO_ | the main path |
-| TC2 | _TODO_ | _TODO_ | a "reject" cell |
+| F1 | Reserved × cancel | Both the reader and the 24-hour timeout can cancel a Reserved rental, and a reader might click cancel right as the timer fires. | Allowed cancel in Reserved (→ Cancelled), while a repeated cancel in Cancelled is treated as ignore so double clicks do not produce an error. |
+| F2 | Overdue × returnCopy | An overdue rental must still allow returning the comic copy so the copy becomes available again and the rental closes properly. | Kept transition Overdue → Returned on returnCopy with notification to the reader. |
+| F3 | Cancelled × confirmPickup | A reader may arrive at the shop right after the 24-hour reservation window expired and the rental became Cancelled. | Reject pickup on a Cancelled rental; the clerk must create a new reservation if a copy is still free. |
