@@ -1,40 +1,41 @@
-# Lab 1 — Requirements
+# Lab 1: Requirements
 
-## Use case diagram
+![Use Case Diagram](use-case-diagram.svg)
 
-![Use case diagram](use-case-diagram.svg)
-
-Source: [use-case-diagram.puml](use-case-diagram.puml)
+## Actors
 
 | Actor | Kind | What they want from the system |
-|---|---|---|
-| **Role One** | primary, a person | _TODO_ |
-| **Role Two** | primary, a person | _TODO_ |
-| **External System** | supporting, an external system | _TODO: what the system uses it for_ |
+| --- | --- | --- |
+| Reader | primary, a person | find comic issues and rent them for a short period |
+| Clerk | primary, a person | hand over reserved comics and record returns |
+| Notification Service | supporting, an external system | delivers rental status updates and reminders |
 
-## Use case specification: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the same name as in the diagram. -->
+## Use Case Specification: Request Rental
 
 | Field | Content |
-|---|---|
-| **Primary actor** | _TODO: the actor who starts the use case_ |
-| **Level** | user goal |
-| **Precondition** | _TODO: what is already true before the use case starts (for example: the customer is signed in)_ |
-| **Success guarantee** | _TODO: what is true in the system after success — something you could check in the database_ |
+| --- | --- |
+| Primary actor | Reader |
+| Level | user goal |
+| Precondition | The reader is signed in. |
+| Success guarantee | A rental with the status `Reserved` is stored for this reader and comic issue, available copy count decreases by one, and a notification is queued or sent. |
 
-**Main success scenario**
+### Main Success Scenario
 
-1. _TODO: Role One does …_
-2. _TODO: System does …_
-3. _TODO_
-4. _TODO_
-5. _TODO_
+1. Reader chooses a comic issue from the list of available issues.
+2. System shows the comic issue title, series and universe, rental period, and number of available copies.
+3. Reader submits a rental request for the chosen comic issue.
+4. System checks that the reader has fewer than two active rentals and that at least one copy is available.
+5. System stores the rental with the status `Reserved` and updates available copy count.
+6. System sends a rental confirmation notification via the notification service.
+7. System shows the reader the rental details and its status.
 
-**Extensions**
+### Extensions
 
-- **2a.** _TODO: the condition_:
-  _TODO: what the system does. The use case continues at step … / The use case ends._
-- **4a.** _TODO_
+* **4a.** The reader already has two active rentals (`Reserved`, `Active`, or `Overdue`): System refuses the request and shows the active rental limit. The use case ends.
+* **4b.** No copies of the comic issue are available anymore: System informs the reader that the issue is out of stock. The use case continues at step 1.
+* **6a.** The notification service cannot be reached now: System keeps the `Reserved` rental and schedules the notification to be sent later. The use case continues at step 7.
 
-**Words used above.** _TODO (optional): every word that a reader could understand in two ways, with one meaning._
+### Terms Used Above
+
+* **Available comic issue** — a comic issue that has at least one copy ready to rent.
+* **Active rental** — a rental currently in state `Reserved`, `Active`, or `Overdue`.
