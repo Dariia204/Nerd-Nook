@@ -30,3 +30,12 @@ Never give an AI tool passwords, keys or other people's personal data.
 | **What I asked** | Help build the Mermaid sequence diagram for Request Rental, the state machine for Rental, the full state-event table, and findings for NerdNook in docs/3-behavior/README.md. |
 | **What I accepted** | Accepted the sequence diagram with branches for extensions 4a, 4b, and async notification 6a, the 5-state Rental state machine, the complete state-event matrix, and the three findings; verified that both diagrams render properly on GitHub. |
 | **What I rejected, and why** | Kept the interaction flow aligned strictly with the exact steps and statuses defined in Labs 1 and 2 without adding extra unrequested states or actors. |
+
+## Lab 4 — 2026-12-05
+
+| | |
+| --- | --- |
+| **Tool** | Gemini |
+| **What I asked** | Help structure C4 System Context and Container diagrams in Mermaid, container responsibilities, and key architectural decisions for NerdNook in docs/4-architecture/README.md. |
+| **What I accepted** | Accepted the C4 Level 1 and Level 2 Mermaid diagrams, the container responsibility table, and the architectural decisions on the transactional outbox and modular monolith; verified that both C4 diagrams render cleanly on GitHub. |
+| **What I rejected, and why** | Rejected splitting the backend into microservices because a single REST API with SQL transactions is simpler and safer for preventing double-booking of the last comic copy. |
