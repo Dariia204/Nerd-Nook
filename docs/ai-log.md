@@ -1,16 +1,9 @@
-# AI log
+# AI Log
 
-One short entry per lab — a few honest lines are enough.
-If you did not use AI in a lab, write one line instead: "Lab 2 — AI not used."
-Never give an AI tool passwords, keys or other people's personal data.
-
-## Lab 1 — TODO: date
-
-| | |
-|---|---|
-| **Tool** | _TODO: e.g. Claude, ChatGPT, Gemini, Copilot_ |
-| **What I asked** | _TODO: which files you gave it, and the prompt or a summary of it. Your own version was committed first._ |
-| **What I accepted** | _TODO: which findings, and how you checked them — e.g. against the checklist of the lab, or by rendering the diagram again_ |
-| **What I rejected, and why** | _TODO: at least one thing — an answer of an AI is a suggestion, not a fact_ |
-
-<!-- Copy the block above for Lab 2, Lab 3, Lab 4 and Lab 5. -->
+| Lab | What I Asked | What I Accepted | What I Rejected, and Why |
+| --- | --- | --- | --- |
+| Lab 1 | Helped structure the requirements and main use case `Request Rental` for `NerdNook`, including actors, business rules, and main/extension flows. | Accepted the `Request Rental` flow, active rental cap (max 2), copy availability check, and extension paths. | Rejected overly broad or UI-heavy steps so the specification stayed focused on domain intentions and clear outcomes. |
+| Lab 2 | Helped review the domain class diagram, `Rental` states, relational ERD tables (`readers`, `clerks`, `comic_issues`, `comic_copies`, `rentals`, `notification_outbox`), and mapping table. | Accepted clean separation of domain entities from database keys/outbox and rules that keys alone cannot enforce. | Rejected adding extra framework/repository classes to the domain model so it remained a pure domain view. |
+| Lab 3 | Helped structure the sequence diagram for `Request Rental`, the `Rental` state machine, state-event table, and edge-case findings (F1–F3). | Accepted explicit transition guards, `409`/conflict handling, and findings covering duplicate cancel, overdue return, and invalid pickup after cancel. | Rejected unnecessary extra states or overly complex diagrams that did not reflect the core `Rental` lifecycle. |
+| Lab 4 | Helped prepare PlantUML context/container diagrams, `workspace.dsl`, container responsibilities, and architecture documentation in `docs/4-architecture/README.md`. | Accepted clear separation between `Web App`, `API`, `Database` (SQLite), and external notification handling plus documented trade-offs. | Rejected adding extra microservices or message brokers that would add unnecessary operational overhead for a small system. |
+| Lab 5 | Helped build the Python vertical slice (`src/db.py`, `src/rentals.py`, `src/api.py`), unit tests (`tests/test_rentals.py`), and `docs/5-build/README.md` comparing the code against the models. | Accepted the SQLite schema, single `TRANSITIONS` mapping, `request_rental()` logic, unit tests, and the model-vs-code comparison table with MVP absences. | Rejected building extra use cases or external notification workers in the initial vertical slice to keep the scope focused and verifiable. |
