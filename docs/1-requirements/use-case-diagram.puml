@@ -2,21 +2,27 @@
 left to right direction
 skinparam packageStyle rectangle
 
-actor "Role One" as R1
-actor "Role Two" as R2
+actor "Reader" as Rdr
+actor "Clerk" as Clk
 
-rectangle "Name of Your System" {
-  usecase "Do Something" as UC1
-  usecase "Do Something Else" as UC2
-  usecase "Do a Third Thing" as UC3
-  usecase "Do a Fourth Thing" as UC4
+rectangle "NerdNook" {
+  usecase "Browse Comics" as UC1
+  usecase "Request Rental" as UC2
+  usecase "Cancel Rental" as UC3
+  usecase "Confirm Pickup" as UC4
+  usecase "Return Comic" as UC5
 }
 
-actor "External\nSystem" as Ext <<system>>
+actor "Notification\nService" as Notif <<system>>
 
-R1 -- UC1
-R1 -- UC2
-R2 -- UC3
-R2 -- UC4
-UC2 -- Ext
+Rdr -- UC1
+Rdr -- UC2
+Rdr -- UC3
+
+Clk -- UC4
+Clk -- UC5
+
+UC2 -- Notif
+UC4 -- Notif
+UC5 -- Notif
 @enduml
