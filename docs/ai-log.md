@@ -39,3 +39,12 @@ Never give an AI tool passwords, keys or other people's personal data.
 | **What I asked** | Help structure C4 System Context and Container diagrams in Mermaid, container responsibilities, and key architectural decisions for NerdNook in docs/4-architecture/README.md. |
 | **What I accepted** | Accepted the C4 Level 1 and Level 2 Mermaid diagrams, the container responsibility table, and the architectural decisions on the transactional outbox and modular monolith; verified that both C4 diagrams render cleanly on GitHub. |
 | **What I rejected, and why** | Rejected splitting the backend into microservices because a single REST API with SQL transactions is simpler and safer for preventing double-booking of the last comic copy. |
+
+## Lab 5 — 2026-12-05
+
+| | |
+| --- | --- |
+| **Tool** | Gemini |
+| **What I asked** | Help structure docs/5-build/README.md for NerdNook covering build steps, test cases mapped to earlier models (use case, class/ERD rules, sequence diagram, state machine), and verification. |
+| **What I accepted** | Accepted the build overview, build steps, test-to-model mapping table, and verification summary tailored to NerdNook's rental workflow and Rental state machine. |
+| **What I rejected, and why** | Kept the focus on the core NerdNook rental rules and states from Labs 1–4 rather than adding unrequested infrastructure or external frameworks. |
