@@ -4,13 +4,11 @@ One short entry per lab — a few honest lines are enough.
 If you did not use AI in a lab, write one line instead: "Lab 2 — AI not used."
 Never give an AI tool passwords, keys or other people's personal data.
 
-## Lab 1 — TODO: date
+## Lab 1 — 2026-12-05
 
 | | |
-|---|---|
-| **Tool** | _TODO: e.g. Claude, ChatGPT, Gemini, Copilot_ |
-| **What I asked** | _TODO: which files you gave it, and the prompt or a summary of it. Your own version was committed first._ |
-| **What I accepted** | _TODO: which findings, and how you checked them — e.g. against the checklist of the lab, or by rendering the diagram again_ |
-| **What I rejected, and why** | _TODO: at least one thing — an answer of an AI is a suggestion, not a fact_ |
-
-<!-- Copy the block above for Lab 2, Lab 3, Lab 4 and Lab 5. -->
+| --- | --- |
+| **Tool** | Gemini |
+| **What I asked** | Step-by-step guidance for Lab 1 on the comic book rental system NerdNook: main README.md description and business rules, PlantUML use case diagram, use case specification for Request Rental, and fixing SVG preview in docs/1-requirements. |
+| **What I accepted** | Accepted the structure of the main README.md, business rules, use case list, and Request Rental specification; checked the diagram in PlantUML and verified that use-case-diagram.svg renders on GitHub in an incognito window. |
+| **What I rejected, and why** | Rejected the first film-rental naming ideas in favor of a superhero comic rental system (NerdNook) and double-checked the uploaded SVG after seeing the starter image cached in the preview. |
