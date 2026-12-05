@@ -45,6 +45,6 @@ Never give an AI tool passwords, keys or other people's personal data.
 | | |
 | --- | --- |
 | **Tool** | Gemini |
-| **What I asked** | Help structure docs/5-build/README.md for NerdNook covering build steps, test cases mapped to earlier models (use case, class/ERD rules, sequence diagram, state machine), and verification. |
-| **What I accepted** | Accepted the build overview, build steps, test-to-model mapping table, and verification summary tailored to NerdNook's rental workflow and Rental state machine. |
-| **What I rejected, and why** | Kept the focus on the core NerdNook rental rules and states from Labs 1–4 rather than adding unrequested infrastructure or external frameworks. |
+| **What I asked** | Help create the vertical slice of Request Rental in Python (SQLite schema, rental business rules and state transition table, API handler, and unit tests) plus docs/5-build/README.md comparing the code against the models. |
+| **What I accepted** | Accepted the SQLite schema matching the Lab 2 ERD, the single TRANSITIONS mapping and request_rental() logic, the unit tests in tests/test_rentals.py, and the comparison table with MVP absences. |
+| **What I rejected, and why** | Kept the implementation focused on the single main use case Request Rental and core state transitions instead of building extra use cases or external dependencies. |
