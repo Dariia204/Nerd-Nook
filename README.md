@@ -1,3 +1,5 @@
+Kyshenia Dariia, Software Engineering, group-32
+
 # NerdNook
 
 NerdNook is a rental system for a local superhero comic book shop covering universes such as Marvel, DC, Star Wars, and Transformers. Readers browse available comic issues, request rentals, and return copies on time, while clerks manage inventory, confirm pickups, and process returns. Today this is tracked manually in a notebook and chats, so readers lose track of due dates and two people can ask for the last copy of an issue at once.
