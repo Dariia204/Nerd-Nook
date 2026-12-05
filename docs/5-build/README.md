@@ -12,7 +12,10 @@ Built a vertical slice of the main use case **Request Rental** for **NerdNook** 
 | `tests/test_rentals.py` | Automated unit tests for state transitions, F1–F3 findings, active rental cap (max 2), and out-of-stock handling | Lab 3 state-event table & findings |
 
 ## How to Run It
-
+- Use the following test execution command.
+```text
+python -m unittest discover -s tests -v
+```
 - **Requirements:** Python 3.10+ (uses built-in `sqlite3`, `http.server`, and `unittest`; no external packages required). Commands below are written for Windows (Git Bash / Command Prompt; use `python` or `py`).
 
 Start the API server (creates `nerdnook.db` on first run):
