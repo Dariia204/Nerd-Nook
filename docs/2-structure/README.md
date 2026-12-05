@@ -1,8 +1,7 @@
-# Lab 2 — Structure and data
+Lab 2 — Structure and data
 
-## Class diagram (domain model)
+Class diagram (domain model)
 
-```mermaid
 classDiagram
 direction LR
 
@@ -52,7 +51,25 @@ ComicIssue "1" --> "1..*" ComicCopy : has
 ComicCopy "1" --> "0..*" Rental : covers
 Clerk "1" --> "0..*" Rental : processes
 Rental ..> RentalStatus
-How to read it:A Reader requests zero or more Rental records; each Rental is requested by one Reader.A ComicIssue has one or more ComicCopy items; each ComicCopy belongs to one ComicIssue.A ComicCopy covers zero or more Rental records over time; each Rental is for one ComicCopy.A Clerk processes zero or more Rental records; each Rental is processed by one Clerk (or none until handled)./availableCopies is a derived value (computed from available copies, not stored as a column).A rule that the diagram cannot show: A reader can have at most two active rentals at the same time (Reserved, Active, or Overdue).ERDФрагмент кодуerDiagram
+
+
+How to read it:
+
+A Reader requests zero or more Rental records; each Rental is requested by one Reader.
+
+A ComicIssue has one or more ComicCopy items; each ComicCopy belongs to one ComicIssue.
+
+A ComicCopy covers zero or more Rental records over time; each Rental is for one ComicCopy.
+
+A Clerk processes zero or more Rental records; each Rental is processed by one Clerk (or none until handled).
+
+/availableCopies is a derived value (computed from available copies, not stored as a column).
+
+A rule that the diagram cannot show: A reader can have at most two active rentals at the same time (Reserved, Active, or Overdue).
+
+ERD
+
+erDiagram
     readers ||--o{ rentals : requests
     comic_issues ||--|{ comic_copies : has
     comic_copies ||--o{ rentals : covers
@@ -105,4 +122,58 @@ How to read it:A Reader requests zero or more Rental records; each Rental is req
         text created_at
         text sent_at
     }
-From the class diagram to the ERDIn the class diagramIn the ERDRule usedclass Readertable readers with id PKa class becomes a table; its name is plural and lower-caseComicIssue "1" --> "1..*" ComicCopycomic_copies.comic_issue_id FKone-to-many: the foreign key is on the "many" sideReader "1" --> "0..*" Rentalrentals.reader_id FKone-to-many: the foreign key is on the "many" sideComicCopy "1" --> "0..*" Rentalrentals.comic_copy_id FKone-to-many: the foreign key is on the "many" sideClerk "1" --> "0..*" Rentalrentals.clerk_id FKone-to-many: the foreign key is on the "many" sideRental.status: RentalStatusrentals.statusenumeration becomes a column with allowed state values/availableCopiesno column in ERDderived attribute is computed rather than storedA rule the ERD cannot express — and where it will be enforced:At most two active rentals per reader (Reserved, Active, or Overdue): enforced in the application's business logic when creating or updating a rental (and can also be guarded by database logic).
+
+
+From the class diagram to the ERD
+
+In the class diagram
+
+In the ERD
+
+Rule used
+
+class Reader
+
+table readers with id PK
+
+a class becomes a table; its name is plural and lower-case
+
+ComicIssue "1" --> "1..*" ComicCopy
+
+comic_copies.comic_issue_id FK
+
+one-to-many: the foreign key is on the "many" side
+
+Reader "1" --> "0..*" Rental
+
+rentals.reader_id FK
+
+one-to-many: the foreign key is on the "many" side
+
+ComicCopy "1" --> "0..*" Rental
+
+rentals.comic_copy_id FK
+
+one-to-many: the foreign key is on the "many" side
+
+Clerk "1" --> "0..*" Rental
+
+rentals.clerk_id FK
+
+one-to-many: the foreign key is on the "many" side
+
+Rental.status: RentalStatus
+
+rentals.status
+
+enumeration becomes a column with allowed state values
+
+/availableCopies
+
+no column in ERD
+
+derived attribute is computed rather than stored
+
+A rule the ERD cannot express — and where it will be enforced:
+
+At most two active rentals per reader (Reserved, Active, or Overdue): enforced in the application's business logic when creating or updating a rental (and can also be guarded by database logic).
