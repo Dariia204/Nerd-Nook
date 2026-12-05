@@ -1,34 +1,65 @@
 # Lab 4 — Architecture
 
-The model is one text file: [workspace.dsl](workspace.dsl) (Structurizr DSL). Both pictures below are **views of that
-one model**, exported from it.
+## C4 Level 1: System Context Diagram
 
-## System context view
+```mermaid
+C4Context
+    title System Context diagram for NerdNook
 
-![System context view](context.svg)
+    Person(reader, "Reader", "Browses available comic issues, requests rentals, and cancels reservations.")
+    Person(clerk, "Clerk", "Confirms comic pickups and records returned copies.")
 
-## Container view
+    System(nerdnook, "NerdNook", "Tracks comic book inventory, rental lifecycles, and active rental limits.")
 
-![Container view](containers.svg)
+    System_Ext(notif, "Notification Service", "Delivers reservation confirmations, pickup notices, and overdue reminders.")
 
-| Container | Technology | What it is responsible for |
-|---|---|---|
-| **Web App** | _TODO_ | _TODO_ |
-| **API** | _TODO_ | _TODO_ |
-| **Database** | _TODO_ | _TODO_ |
+    Rel(reader, nerdnook, "Browses issues and manages rentals using")
+    Rel(clerk, nerdnook, "Confirms pickups and returns using")
+    Rel(nerdnook, notif, "Sends rental notifications via")
+```
 
-## ADR-001 — TODO: the decision, as one short sentence
+## C4 Level 2: Container Diagram
 
-**Status:** accepted
+```mermaid
+C4Container
+    title Container diagram for NerdNook
 
-**Context.** _TODO: the situation that makes a decision necessary, and what makes it hard. Refer to your models:
-a use case step, an extension, a business rule._
+    Person(reader, "Reader", "Comic shop member")
+    Person(clerk, "Clerk", "Comic shop staff")
 
-**Decision.** _TODO: what you decided, in the active voice: "The API …"._
+    System_Boundary(c1, "NerdNook") {
+        Container(web, "Web App", "HTML, CSS, JavaScript", "Provides screens for browsing issues, requesting rentals, and clerk check-in/out.")
+        Container(api, "API Application", "Python / Node.js REST API", "Enforces business rules (max 2 active rentals, copy availability, state transitions).")
+        ContainerDb(db, "Database", "Relational SQL (SQLite / PostgreSQL)", "Stores readers, clerks, comic issues, copies, rentals, and notification outbox.")
+    }
 
-**Consequences.**
+    System_Ext(notif, "Notification Service", "External messaging / email provider")
 
-- ✓ _TODO: what becomes easier or safer_
-- ✗ _TODO: what becomes harder — every real decision has a price_
+    Rel(reader, web, "Uses", "HTTPS")
+    Rel(clerk, web, "Uses", "HTTPS")
+    Rel(web, api, "Makes API calls to", "JSON / HTTPS")
+    Rel(api, db, "Reads from and writes to", "SQL")
+    Rel(api, notif, "Sends queued notifications to", "HTTPS / Async")
+```
 
-**Alternatives that were rejected.** _TODO (optional): what else you considered, and why not._
+## Container Responsibilities
+
+| Container | Technology | Responsibility | Does NOT Do |
+|---|---|---|---|
+| Web App | HTML, CSS, JS | Renders comic catalog, rental forms, and status views; validates basic input fields. | Does not enforce concurrency or active rental limits on its own; does not query the database directly. |
+| API Application | REST API (Python / Node.js) | Executes use cases (Request Rental, Confirm Pickup, Return Comic, Cancel Rental), enforces BR-1..BR-3, manages Rental state transitions, and writes to `notification_outbox`. | Does not render HTML pages or deliver emails directly without the external provider. |
+| Database | Relational SQL | Persists domain entities (`readers`, `clerks`, `comic_issues`, `comic_copies`, `rentals`) and ensures referential integrity via PK/FK/UK constraints. | Does not execute HTTP calls or send notifications. |
+
+## Key Architectural Decisions
+
+### Decision 1: Transactional Outbox for Notification Service
+
+- **Context:** In Request Rental (Extension 6a), the external Notification Service might be slow or temporarily unavailable.
+- **Decision:** The API Application writes the Reserved rental and an entry in `notification_outbox` within the same database transaction, then dispatches notifications asynchronously.
+- **Trade-off:** Adds a background/retry step and one extra table, but guarantees that a reservation is never lost or blocked when the external service is down.
+
+### Decision 2: Single REST API + Relational Database (Modular Monolith)
+
+- **Context:** NerdNook serves a local comic shop with strict consistency needs (preventing two readers from reserving the last copy at the same time).
+- **Decision:** Use a single stateless REST API backed by a relational SQL database with transactions rather than microservices.
+- **Trade-off:** Simpler deployment and strong ACID transactions for copy availability checks, while still keeping clear separation between UI (Web App), business rules (API), and storage (Database).
