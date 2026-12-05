@@ -4,60 +4,51 @@
 
 ```mermaid
 classDiagram
-    direction LR
-    class FirstClass {
-        attributeOne
-        attributeTwo
-    }
-    class SecondClass {
-        attributeOne
-        status : SecondClassStatus
-    }
-    class SecondClassStatus {
-        <<enumeration>>
-        StateOne
-        StateTwo
-        StateThree
-        StateFour
-    }
-    FirstClass "1" -- "0..*" SecondClass : verb
-    SecondClass ..> SecondClassStatus
-```
+direction LR
 
-How to read it:
+class Reader {
+  name
+  email
+  membershipCard
+}
 
-- _TODO: one sentence for every association, in both directions. For example: "A Supervisor offers any number of
-  Topics; a topic has exactly one supervisor."_
+class Clerk {
+  name
+  email
+}
 
-A rule that the diagram cannot show: _TODO (if you have one)_
+class ComicIssue {
+  title
+  series
+  issueNumber
+  universe
+  rentalDays
+  /availableCopies
+}
 
-## ERD
+class ComicCopy {
+  inventoryCode
+  conditionNote
+}
 
-```mermaid
-erDiagram
-    first_classes ||--o{ second_classes : verb
-    first_classes {
-        integer id PK
-        text attribute_one
-        text attribute_two
-    }
-    second_classes {
-        integer id PK
-        integer first_class_id FK
-        text attribute_one
-        text status
-    }
-```
+class Rental {
+  reservedAt
+  dueAt
+  returnedAt
+  status: RentalStatus
+}
 
-## From the class diagram to the ERD
+class RentalStatus {
+  <<enumeration>>
+  Reserved
+  Active
+  Returned
+  Cancelled
+  Overdue
+}
 
-| In the class diagram | In the ERD | Rule used |
-|---|---|---|
-| class `FirstClass` | table `first_classes` | a class becomes a table; its name is plural and lower-case |
-| `FirstClass "1" -- "0..*" SecondClass` | `second_classes.first_class_id` FK | one-to-many: the foreign key is on the "many" side |
-| _TODO_ | | |
-| _TODO_ | | |
-
-**A rule the ERD cannot express — and where it will be enforced:**
-
-- _TODO_
+Reader "1" --> "0..*" Rental : requests
+ComicIssue "1" --> "1..*" ComicCopy : has
+ComicCopy "1" --> "0..*" Rental : covers
+Clerk "1" --> "0..*" Rental : processes
+Rental ..> RentalStatus
