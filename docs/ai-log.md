@@ -21,3 +21,12 @@ Never give an AI tool passwords, keys or other people's personal data.
 | **What I asked** | Help structuring the Mermaid domain class diagram, ERD, mapping table, and business rule outside database keys for NerdNook in docs/2-structure/README.md. |
 | **What I accepted** | Accepted the 5 domain classes (Reader, Clerk, ComicIssue, ComicCopy, Rental), RentalStatus enumeration, ERD tables with foreign keys, and mapping table; checked that both Mermaid diagrams render cleanly on GitHub. |
 | **What I rejected, and why** | Checked and kept only the attributes needed for our rental scope without adding extra unnecessary tables or software-layer classes. |
+
+## Lab 3 — 2026-12-05
+
+| | |
+| --- | --- |
+| **Tool** | Gemini |
+| **What I asked** | Help build the Mermaid sequence diagram for Request Rental, the state machine for Rental, the full state-event table, and findings for NerdNook in docs/3-behavior/README.md. |
+| **What I accepted** | Accepted the sequence diagram with branches for extensions 4a, 4b, and async notification 6a, the 5-state Rental state machine, the complete state-event matrix, and the three findings; verified that both diagrams render properly on GitHub. |
+| **What I rejected, and why** | Kept the interaction flow aligned strictly with the exact steps and statuses defined in Labs 1 and 2 without adding extra unrequested states or actors. |
